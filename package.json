@@ -6,6 +6,23 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quinnjr/vitest-plugin-rust-fuzzing.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "scripts",
+    "crates/fuzz-arbitrary/Cargo.toml",
+    "crates/fuzz-arbitrary/Cargo.lock",
+    "crates/fuzz-arbitrary/build.rs",
+    "crates/fuzz-arbitrary/package.json",
+    "crates/fuzz-arbitrary/src",
+    "README.md"
+  ],
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
@@ -14,6 +31,7 @@
     }
   },
   "scripts": {
+    "postinstall": "node scripts/install-native.mjs",
     "build:native": "pnpm --dir crates/fuzz-arbitrary install && pnpm --dir crates/fuzz-arbitrary run build",
     "build": "pnpm run build:native && tsc -p tsconfig.json",
     "test": "vitest run",
