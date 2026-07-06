@@ -1,13 +1,10 @@
 {
   "name": "vitest-plugin-rust-fuzzing",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
+  "description": "A Vitest fuzz-testing integration backed by Rust's arbitrary crate",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "license": "ISC",
   "devEngines": {
     "packageManager": {
@@ -16,5 +13,14 @@
       "onFail": "download"
     }
   },
-  "type": "module"
+  "scripts": {
+    "build:native": "pnpm --dir crates/fuzz-arbitrary install && pnpm --dir crates/fuzz-arbitrary run build",
+    "build": "pnpm run build:native && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
 }
