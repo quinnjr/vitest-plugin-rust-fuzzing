@@ -1,0 +1,37 @@
+# vitest-plugin-rust-fuzzing
+
+A Vitest fuzz-testing integration whose input generation is powered by Rust's
+[`arbitrary`](https://docs.rs/arbitrary) crate via a native (napi-rs) addon.
+
+Note: despite the package name, this is a test-authoring utility (in the
+spirit of `@fast-check/vitest`) — not a Vite/Vitest config-level plugin.
+
+## Usage
+
+```ts
+import { fuzz, arb } from 'vitest-plugin-rust-fuzzing';
+import { expect } from 'vitest';
+
+fuzz('addition is commutative', [arb.i32(), arb.i32()], (a, b) => {
+  expect(a + b).toBe(b + a);
+});
+```
+
+Failing inputs are shrunk and saved next to your test file under
+`__fuzz_corpus__/`, and are replayed (and must keep passing) on every
+subsequent run.
+
+## Scope (v1)
+
+- Primitive arbitraries only: `i32`, `u8`, `u32`, `f64`, `bool`,
+  `string`, `array`, `option`, `tuple`.
+- Native addon built for the host platform at install/build time — no
+  prebuilt cross-platform binaries yet.
+
+## Development
+
+```bash
+pnpm install
+pnpm run build:native   # builds the Rust addon
+pnpm test               # runs the full suite
+```
