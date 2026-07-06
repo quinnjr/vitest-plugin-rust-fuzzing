@@ -19,8 +19,13 @@ describe('shrink', () => {
       return true; // always "fails" so it would loop forever without a cap
     };
 
-    await shrink(Buffer.from([1, 2, 3]), fails, 10);
+    const result = await shrink(Buffer.alloc(10_000, 7), fails, 10);
 
     expect(calls).toBeLessThanOrEqual(10);
+    // With only 10 attempts allowed against a 10,000-byte buffer, the length
+    // binary search alone can't fully converge, so meaningful shrinking
+    // shouldn't have completed (proving the cap actually bit, not that the
+    // algorithm just finished early on its own).
+    expect(result.length).toBeGreaterThan(0);
   });
 });

@@ -10,15 +10,15 @@ export type ArbSpec =
   | { type: 'tuple'; items: ArbSpec[] };
 
 export const arb = {
-  i32: (): ArbSpec => ({ type: 'i32' }),
-  u8: (): ArbSpec => ({ type: 'u8' }),
-  u32: (): ArbSpec => ({ type: 'u32' }),
-  f64: (): ArbSpec => ({ type: 'f64' }),
-  bool: (): ArbSpec => ({ type: 'bool' }),
-  string: (): ArbSpec => ({ type: 'string' }),
-  array: (inner: ArbSpec): ArbSpec => ({ type: 'array', inner }),
-  option: (inner: ArbSpec): ArbSpec => ({ type: 'option', inner }),
-  tuple: (...items: ArbSpec[]): ArbSpec => ({ type: 'tuple', items }),
+  i32: () => ({ type: 'i32' as const }),
+  u8: () => ({ type: 'u8' as const }),
+  u32: () => ({ type: 'u32' as const }),
+  f64: () => ({ type: 'f64' as const }),
+  bool: () => ({ type: 'bool' as const }),
+  string: () => ({ type: 'string' as const }),
+  array: <I extends ArbSpec>(inner: I) => ({ type: 'array' as const, inner }),
+  option: <I extends ArbSpec>(inner: I) => ({ type: 'option' as const, inner }),
+  tuple: <Items extends ArbSpec[]>(...items: Items) => ({ type: 'tuple' as const, items }),
 };
 
 type InferValue<S> = S extends { type: 'i32' | 'u8' | 'u32' | 'f64' }
@@ -36,5 +36,5 @@ type InferValue<S> = S extends { type: 'i32' | 'u8' | 'u32' | 'f64' }
             : never;
 
 export type InferValues<T extends readonly ArbSpec[]> = {
-  [K in keyof T]: InferValue<T[K]>;
+  -readonly [K in keyof T]: InferValue<T[K]>;
 };

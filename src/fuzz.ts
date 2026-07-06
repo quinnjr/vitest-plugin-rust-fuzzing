@@ -54,7 +54,12 @@ export async function runFuzz(opts: RunFuzzOptions): Promise<void> {
 
   for (const bytes of listCorpus(opts.corpusDir)) {
     const values = generate(bytes, opts.specs);
-    await opts.callback(...values);
+    try {
+      await opts.callback(...values);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new Error(`fuzz failed replaying persisted corpus input ${JSON.stringify(values)}: ${message}`);
+    }
   }
 
   const rand = opts.seed !== undefined ? mulberry32(opts.seed) : undefined;
