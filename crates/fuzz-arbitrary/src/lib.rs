@@ -1,4 +1,6 @@
 use arbitrary::{Arbitrary, Unstructured};
+use napi::bindgen_prelude::Buffer;
+use napi_derive::napi;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -101,4 +103,14 @@ mod tests {
         assert!(values[0].is_null() || values[0].is_number());
         assert!(values[1].is_array());
     }
+}
+
+#[napi]
+pub fn generate(bytes: Buffer, specs_json: String) -> napi::Result<String> {
+    let specs: Vec<Spec> = serde_json::from_str(&specs_json)
+        .map_err(|e| napi::Error::from_reason(format!("invalid specs JSON: {e}")))?;
+    let values = generate_values(bytes.as_ref(), &specs)
+        .map_err(|e| napi::Error::from_reason(format!("arbitrary generation failed: {e}")))?;
+    serde_json::to_string(&values)
+        .map_err(|e| napi::Error::from_reason(format!("failed to serialize values: {e}")))
 }
