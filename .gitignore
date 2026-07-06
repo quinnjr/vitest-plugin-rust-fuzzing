@@ -3,3 +3,6 @@ dist/
 target/
 *.node
 __fuzz_corpus__/
+crates/fuzz-arbitrary/index.js
+crates/fuzz-arbitrary/index.d.ts
+crates/fuzz-arbitrary/pnpm-lock.yaml
